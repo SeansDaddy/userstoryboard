@@ -40,6 +40,14 @@ export interface StoryboardScene {
     text: string;
     x: number;
     y: number;
+    tailX: number;
+    tailY: number;
+    safeZone: {
+      left: number;
+      top: number;
+      right: number;
+      bottom: number;
+    };
     align: 'left' | 'right';
   };
   thought: {
@@ -88,8 +96,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '专业服务 → 电站客户',
       text: '不论是未开站图纸预估还是已开站历史实测，我们都先对齐信息再核算可用度基线。',
-      x: 8,
-      y: 14,
+      x: 26,
+      y: 33,
+      tailX: 55.5,
+      tailY: 32,
+      safeZone: { left: 3, top: 14, right: 49, bottom: 52 },
       align: 'left',
     },
     thought: {
@@ -139,9 +150,12 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '电站客户',
       text: '合同刚签完，现在把 SLA 承诺值和站点参数直接录进 OP 专业服务平台。',
-      x: 10,
-      y: 12,
-      align: 'left',
+      x: 42,
+      y: 21,
+      tailX: 72,
+      tailY: 25,
+      safeZone: { left: 16, top: 5, right: 64, bottom: 36 },
+      align: 'right',
     },
     thought: {
       text: '录入平台后，可用度预警及推送规则就会自动绑定生效。',
@@ -190,8 +204,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '电站客户',
       text: '只监不控模式确保生产控制安全，同时设备列表、拓扑、告警、性能与配置全部一目了然。',
-      x: 10,
-      y: 14,
+      x: 22,
+      y: 17,
+      tailX: 33,
+      tailY: 32,
+      safeZone: { left: 4, top: 5, right: 41, bottom: 29 },
       align: 'left',
     },
     thought: {
@@ -241,8 +258,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '电站客户',
       text: '系统弹出可用度阈值预警了！图表直观标出了波动时段，我马上点进去下钻原因。',
-      x: 52,
-      y: 12,
+      x: 34,
+      y: 11,
+      tailX: 65,
+      tailY: 27,
+      safeZone: { left: 5, top: 3, right: 62, bottom: 21 },
       align: 'right',
     },
     thought: {
@@ -299,8 +319,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '电站客户 & 专业服务',
       text: '下钻到 11:00 这段不可用事件后，关联告警和导出的 pcare 工单表已经完全对上了。',
-      x: 10,
-      y: 12,
+      x: 50,
+      y: 16,
+      tailX: 30,
+      tailY: 29,
+      safeZone: { left: 33, top: 3, right: 68, bottom: 28 },
       align: 'left',
     },
     thought: {
@@ -357,8 +380,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '一线服务 → 电站客户',
       text: '基于 pcare 工单生成的 ECO 报告已对齐，导入结果并配置 ECO 后就能查看豁免时段并重算可用度。',
-      x: 8,
-      y: 12,
+      x: 23,
+      y: 13,
+      tailX: 27,
+      tailY: 27,
+      safeZone: { left: 3, top: 4, right: 43, bottom: 23 },
       align: 'left',
     },
     thought: {
@@ -413,8 +439,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '专业服务 → 电站客户',
       text: '这是本年度可用度总报告，连同平台导出的月/季度报告一起导入归档即可完成履约留痕。',
-      x: 8,
-      y: 12,
+      x: 27,
+      y: 19,
+      tailX: 54.5,
+      tailY: 21,
+      safeZone: { left: 4, top: 4, right: 50, bottom: 34 },
       align: 'left',
     },
     thought: {
@@ -464,8 +493,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '电站客户',
       text: '主监控墙突然报出高优先级设备故障！而且专业服务刚标注过这类故障会直接拉低可用度。',
-      x: 8,
-      y: 12,
+      x: 25,
+      y: 37,
+      tailX: 51,
+      tailY: 46,
+      safeZone: { left: 3, top: 20, right: 47, bottom: 54 },
       align: 'left',
     },
     thought: {
@@ -515,9 +547,12 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '一线服务 → 二线 TAC',
       text: '客户已上报故障，我用云上能力完成简单定位确认需要升级，已创建工单推送给你！',
-      x: 34,
-      y: 12,
-      align: 'left',
+      x: 77,
+      y: 19,
+      tailX: 57,
+      tailY: 27,
+      safeZone: { left: 59, top: 10, right: 96, bottom: 29 },
+      align: 'right',
     },
     thought: {
       text: '四节点三方实线接力一气呵成，工单创建即触达 TAC，不浪费一分钟。',
@@ -567,8 +602,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '电站客户 → 一线服务',
       text: '故障发生前后 30 分钟的 BMS 与设备全量日志包已经采好了，请帮忙转发给二线 TAC。',
-      x: 8,
-      y: 12,
+      x: 32,
+      y: 34,
+      tailX: 57,
+      tailY: 42,
+      safeZone: { left: 10, top: 16, right: 53, bottom: 52 },
       align: 'left',
     },
     thought: {
@@ -618,8 +656,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '二线 TAC 专家',
       text: '结合转发的日志与故障树已确诊根因，恢复方案编写校验完毕，现在回传给一线！',
-      x: 42,
-      y: 12,
+      x: 73,
+      y: 21,
+      tailX: 70,
+      tailY: 40,
+      safeZone: { left: 53, top: 5, right: 94, bottom: 36 },
       align: 'right',
     },
     thought: {
@@ -669,9 +710,12 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '电站客户（接收一线转发方案）',
       text: '收到一线转发的恢复方案了！已按规程戴好绝缘手套，正在拆清堵塞滤网并用热像仪复测。',
-      x: 48,
-      y: 12,
-      align: 'right',
+      x: 30,
+      y: 28,
+      tailX: 57,
+      tailY: 34,
+      safeZone: { left: 6, top: 12, right: 53, bottom: 44 },
+      align: 'left',
     },
     thought: {
       text: '方案步骤非常清晰，不用盲目排查整柜，一次上电前就能彻底排掉隐患。',
@@ -720,8 +764,11 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '电站客户 → 二线 TAC',
       text: '现场参数已经全部恢复稳态，我已在平台确认恢复，请二线 TAC 正式关闭 pcare 单！',
-      x: 42,
-      y: 12,
+      x: 33,
+      y: 21,
+      tailX: 59,
+      tailY: 32,
+      safeZone: { left: 8, top: 6, right: 55, bottom: 36 },
       align: 'right',
     },
     thought: {

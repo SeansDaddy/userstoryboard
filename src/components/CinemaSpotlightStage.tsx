@@ -330,6 +330,13 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
               旁白：{scene.narrator}
             </p>
 
+            {showDialogue && (
+              <div className="mt-2.5 border border-dashed border-[#A1A1AA] bg-[#F6F5F0]/80 px-3 py-2 text-xs leading-relaxed text-[#3F3F46]">
+                <span className="font-semibold text-[#141619]">内心独白：</span>
+                {scene.thought.text}
+              </div>
+            )}
+
             <div className="mt-3 grid grid-cols-1 gap-4 text-xs sm:grid-cols-3">
               <div>
                 <div className="font-semibold text-[#141619]">用户行为</div>
