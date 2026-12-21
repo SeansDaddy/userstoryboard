@@ -75,7 +75,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 01 · SUB 01',
     location: '工程协同室 · 站址评审桌',
     emotion: '审慎 · Assessing',
-    imagePath: '/src/assets/images/op_scene_01_assessment_1797575626262.jpg',
+    imagePath: '/src/assets/images/cn_sub_01_assessment_1797586692231.jpg',
     gridSpanClass: 'lg:col-span-12',
     tone: 'cobalt',
     cameraSpec: {
@@ -177,7 +177,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 03 · SUB 03',
     location: '电站集控室 · 只读监控大屏',
     emotion: '稳健 · Observing',
-    imagePath: '/src/assets/images/op_scene_03_monitoring_readonly_1797575629132.jpg',
+    imagePath: '/src/assets/images/cn_sub_03_monitoring_1797816177817.jpg',
     gridSpanClass: 'lg:col-span-12',
     tone: 'cobalt',
     cameraSpec: {
@@ -228,7 +228,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 04 · SUB 04',
     location: '电站运营工位',
     emotion: '警醒 · Alerted',
-    imagePath: '/src/assets/images/sub_04_availability_display_1797576315828.jpg',
+    imagePath: '/src/assets/images/cn_sub_04_display_1797816178914.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'amber',
     cameraSpec: {
@@ -286,7 +286,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 04 · SUB 05',
     location: '双屏协同分析台',
     emotion: '探究 · Investigating',
-    imagePath: '/src/assets/images/sub_05_availability_analysis_1797576315953.jpg',
+    imagePath: '/src/assets/images/cn_sub_05_analysis_1797586692344.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'cobalt',
     cameraSpec: {
@@ -344,7 +344,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 04 · SUB 06',
     location: '三方月度对齐会议室',
     emotion: '共识 · Aligned',
-    imagePath: '/src/assets/images/op_scene_04_availability_eco_1797575627385.jpg',
+    imagePath: '/src/assets/images/cn_sub_06_eco_1797586692497.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'emerald',
     cameraSpec: {
@@ -357,22 +357,22 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     dialogue: {
       speaker: '一线服务 → 电站客户',
       text: '基于 pcare 工单生成的 ECO 报告已对齐，导入结果并配置 ECO 后就能查看豁免时段并重算可用度。',
-      x: 10,
-      y: 66,
+      x: 8,
+      y: 12,
       align: 'left',
     },
     thought: {
       text: '电网限电或客户侧计划停电通过月度沟通合理豁免，双方对最终可用度口径再无争议。',
-      x: 56,
-      y: 66,
+      x: 52,
+      y: 14,
     },
     narrator: '子阶段 06 覆盖 6 个高频协同节点：一线输出 ECO 报告，经月度沟通核对后由客户导入并配置 ECO，触发可用度重算。',
     userAction: '一线输出并查看 ECO；月度沟通后客户导入 ECO 结果信息、配置 ECO 并查看 ECO 时段。',
     systemFeedback: '配置 ECO 虚线触发「可用度计算」，剔除豁免时段后刷新可用度达成曲线。',
     directorNote: '桌面平铺的 ECO 核减账本与时间轴把复杂的月度跨方对账流程化作清晰透明的共识场景。',
     svgCallouts: [
-      { id: 's6-1', targetX: 66, targetY: 78, labelX: 74, labelY: 46, label: '月度沟通与导入 ECO 结果', tone: 'emerald' },
-      { id: 's6-2', targetX: 30, targetY: 74, labelX: 24, labelY: 46, label: '配置 ECO 触发可用度重算', tone: 'cobalt' },
+      { id: 's6-1', targetX: 68, targetY: 82, labelX: 74, labelY: 50, label: '月度沟通与导入 ECO 结果', tone: 'emerald' },
+      { id: 's6-2', targetX: 28, targetY: 78, labelX: 24, labelY: 50, label: '配置 ECO 触发可用度重算', tone: 'cobalt' },
     ],
     metrics: [
       { label: '涵盖节点', value: '6', unit: '个' },
@@ -400,7 +400,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 04 · SUB 07',
     location: '档案与报告中心',
     emotion: '沉淀 · Archived',
-    imagePath: '/src/assets/images/sub_07_availability_report_1797576316354.jpg',
+    imagePath: '/src/assets/images/cn_sub_07_report_1797586693239.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'emerald',
     cameraSpec: {
@@ -451,7 +451,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 05 · SUB 08',
     location: '电站集控中心',
     emotion: '突袭 · Alerted',
-    imagePath: '/src/assets/images/sub_08_fault_monitoring_1797576316203.jpg',
+    imagePath: '/src/assets/images/cn_sub_08_fault_monitor_1797816180950.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'amber',
     cameraSpec: {
@@ -502,7 +502,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 05 · SUB 09',
     location: '站端 → 一线云平台 → TAC 调度台',
     emotion: '联动 · Escalated',
-    imagePath: '/src/assets/images/sub_09_fault_reporting_1797576316769.jpg',
+    imagePath: '/src/assets/images/cn_sub_09_reporting_1797816180978.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'amber',
     cameraSpec: {
@@ -554,7 +554,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 05 · SUB 10',
     location: '储能预制舱内机柜口',
     emotion: '取证 · Collecting',
-    imagePath: '/src/assets/images/sub_10_log_collection_1797576316664.jpg',
+    imagePath: '/src/assets/images/cn_sub_10_logs_1797586693861.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'cobalt',
     cameraSpec: {
@@ -605,7 +605,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 05 · SUB 11',
     location: '二线 TAC 专家支持中心',
     emotion: '攻坚 · Diagnosing',
-    imagePath: '/src/assets/images/op_scene_05_fault_escalation_tac_1797575627099.jpg',
+    imagePath: '/src/assets/images/cn_sub_11_diagnosis_1797816181658.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'amber',
     cameraSpec: {
@@ -656,7 +656,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 05 · SUB 12',
     location: '储能舱内 · 故障设备柜前',
     emotion: '专注 · Executing',
-    imagePath: '/src/assets/images/scene_05_field_execution_1797575171829.jpg',
+    imagePath: '/src/assets/images/cn_sub_12_execution_1797586693738.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'amber',
     cameraSpec: {
@@ -707,7 +707,7 @@ export const STORYBOARD_SCENES: StoryboardScene[] = [
     timecode: 'STAGE 05 · SUB 13',
     location: '储能场站现场 · 全站复稳',
     emotion: '安心 · Resolved',
-    imagePath: '/src/assets/images/op_scene_06_recovery_closure_1797575629797.jpg',
+    imagePath: '/src/assets/images/cn_sub_13_closure_1797816184678.jpg',
     gridSpanClass: 'lg:col-span-6',
     tone: 'emerald',
     cameraSpec: {

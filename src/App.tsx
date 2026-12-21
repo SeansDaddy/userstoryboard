@@ -18,6 +18,7 @@ import { ComicGridBoard } from './components/ComicGridBoard';
 import { FilmstripTimeline } from './components/FilmstripTimeline';
 import { CinemaSpotlightStage } from './components/CinemaSpotlightStage';
 import { SwimlaneJourneyMap } from './components/SwimlaneJourneyMap';
+import { DEFAULT_JOURNEY_SIM, JourneySimState } from './types/journeySim';
 
 type ViewMode = 'grid' | 'filmstrip' | 'cinema';
 
@@ -28,7 +29,17 @@ export default function App() {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showAnnotations, setShowAnnotations] = useState<boolean>(true);
   const [showDialogue, setShowDialogue] = useState<boolean>(true);
+  const [roleFocus, setRoleFocus] = useState<string>('all');
   const [playbackIntervalSec, setPlaybackIntervalSec] = useState<number>(5);
+  const [sim, setSim] = useState<JourneySimState>(DEFAULT_JOURNEY_SIM);
+
+  const handleUpdateSim = useCallback((patch: Partial<JourneySimState>) => {
+    setSim((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleResetSim = useCallback(() => {
+    setSim(DEFAULT_JOURNEY_SIM);
+  }, []);
 
   const activeScene =
     STORYBOARD_SCENES.find((s) => s.id === activeSceneId) ?? STORYBOARD_SCENES[0];
@@ -405,12 +416,56 @@ export default function App() {
             </div>
           </div>
 
+          {/* Role Focus Filter Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border border-[#D6D3C9] bg-white px-4 py-2 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 font-semibold text-[#141619]">角色视角聚焦：</span>
+              <button
+                type="button"
+                onClick={() => setRoleFocus('all')}
+                className={`border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                  roleFocus === 'all'
+                    ? 'border-[#18181B] bg-[#141619] text-[#F6F5F0]'
+                    : 'border-[#D6D3C9] bg-[#F6F5F0] text-[#52525B] hover:border-[#18181B]'
+                }`}
+              >
+                全部角色
+              </button>
+              {OP_ROLES.map((role) => (
+                <button
+                  key={role.id}
+                  type="button"
+                  onClick={() => setRoleFocus(role.name)}
+                  className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                    roleFocus === role.name
+                      ? 'border-[#18181B] bg-[#141619] text-[#F6F5F0]'
+                      : 'border-[#D6D3C9] bg-[#F6F5F0] text-[#52525B] hover:border-[#18181B]'
+                  }`}
+                >
+                  <span
+                    className="h-2 w-2 shrink-0"
+                    style={{ backgroundColor: role.color }}
+                  />
+                  <span>{role.name}</span>
+                </button>
+              ))}
+            </div>
+            <span className="font-mono-tech text-[11px] text-[#52525B]">
+              {roleFocus === 'all'
+                ? '高亮全部 13 个子阶段'
+                : `仅高亮「${roleFocus}」参与的 ${
+                    STORYBOARD_SCENES.filter((s) => s.involvedRoles.includes(roleFocus)).length
+                  } 幕`}
+            </span>
+          </div>
+
           {viewMode === 'grid' && (
             <ComicGridBoard
               scenes={STORYBOARD_SCENES}
               activeSceneId={activeSceneId}
               showAnnotations={showAnnotations}
               showDialogue={showDialogue}
+              roleFocus={roleFocus}
               onSelectScene={handleOpenSceneInCinema}
             />
           )}
@@ -421,6 +476,7 @@ export default function App() {
               activeSceneId={activeSceneId}
               showAnnotations={showAnnotations}
               showDialogue={showDialogue}
+              roleFocus={roleFocus}
               onSelectScene={(id) => setActiveSceneId(id)}
               onOpenCinema={handleOpenSceneInCinema}
             />
@@ -433,8 +489,12 @@ export default function App() {
               isPlaying={isPlaying}
               showAnnotations={showAnnotations}
               showDialogue={showDialogue}
+              roleFocus={roleFocus}
               isFullscreen={false}
               playbackIntervalSec={playbackIntervalSec}
+              sim={sim}
+              onUpdateSim={handleUpdateSim}
+              onResetSim={handleResetSim}
               onSelectScene={(id) => setActiveSceneId(id)}
               onTogglePlay={() => setIsPlaying((p) => !p)}
               onToggleAnnotations={() => setShowAnnotations((v) => !v)}
@@ -538,8 +598,12 @@ export default function App() {
           isPlaying={isPlaying}
           showAnnotations={showAnnotations}
           showDialogue={showDialogue}
+          roleFocus={roleFocus}
           isFullscreen
           playbackIntervalSec={playbackIntervalSec}
+          sim={sim}
+          onUpdateSim={handleUpdateSim}
+          onResetSim={handleResetSim}
           onSelectScene={(id) => setActiveSceneId(id)}
           onTogglePlay={() => setIsPlaying((p) => !p)}
           onToggleAnnotations={() => setShowAnnotations((v) => !v)}

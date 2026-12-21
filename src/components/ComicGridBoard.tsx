@@ -10,6 +10,7 @@ interface ComicGridBoardProps {
   activeSceneId: number;
   showAnnotations: boolean;
   showDialogue: boolean;
+  roleFocus: string;
   onSelectScene: (sceneId: number) => void;
 }
 
@@ -25,6 +26,7 @@ export const ComicGridBoard: React.FC<ComicGridBoardProps> = ({
   activeSceneId,
   showAnnotations,
   showDialogue,
+  roleFocus,
   onSelectScene,
 }) => {
   const [stageFilter, setStageFilter] = useState<string>('all');
@@ -63,12 +65,14 @@ export const ComicGridBoard: React.FC<ComicGridBoardProps> = ({
 
   const renderPanel = (scene: StoryboardScene) => {
     const isActive = scene.id === activeSceneId;
+    const isRoleMuted =
+      roleFocus !== 'all' && !scene.involvedRoles.includes(roleFocus);
     return (
       <article
         key={scene.id}
-        className={`comic-grid-panel group flex flex-col bg-white ${
+        className={`comic-grid-panel group flex flex-col bg-white transition-opacity duration-200 ${
           isActive ? 'comic-frame-active' : 'comic-frame'
-        }`}
+        } ${isRoleMuted ? 'opacity-40 hover:opacity-90' : 'opacity-100'}`}
       >
         {/* Header Strip (Clean unboxed metadata) */}
         <div className="flex items-center justify-between gap-2 border-b-[1.5px] border-[#18181B] bg-[#F6F5F0] px-3.5 py-2.5">

@@ -9,6 +9,7 @@ interface FilmstripTimelineProps {
   activeSceneId: number;
   showAnnotations: boolean;
   showDialogue: boolean;
+  roleFocus: string;
   onSelectScene: (sceneId: number) => void;
   onOpenCinema: (sceneId: number) => void;
 }
@@ -18,6 +19,7 @@ export const FilmstripTimeline: React.FC<FilmstripTimelineProps> = ({
   activeSceneId,
   showAnnotations,
   showDialogue,
+  roleFocus,
   onSelectScene,
   onOpenCinema,
 }) => {
@@ -95,11 +97,15 @@ export const FilmstripTimeline: React.FC<FilmstripTimelineProps> = ({
         {scenes.map((scene, idx) => {
           const isActive = scene.id === activeSceneId;
           const isSolid = scene.flowType === 'solid';
+          const isRoleMuted =
+            roleFocus !== 'all' && !scene.involvedRoles.includes(roleFocus);
           return (
             <div
               key={scene.id}
               data-film-card={scene.id}
-              className="relative flex w-[84vw] shrink-0 flex-col sm:w-[490px] lg:w-[520px]"
+              className={`relative flex w-[84vw] shrink-0 flex-col transition-opacity duration-200 sm:w-[490px] lg:w-[520px] ${
+                isRoleMuted ? 'opacity-40 hover:opacity-90' : 'opacity-100'
+              }`}
             >
               {/* Connecting Arrow (dashed for governance, solid for fault flow) */}
               {idx < scenes.length - 1 && (

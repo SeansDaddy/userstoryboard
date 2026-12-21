@@ -1,19 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import {
+  BookOpenText,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Eye,
   MessageSquare,
   Minimize2,
   Pause,
   Play,
+  RotateCcw,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import { StoryboardScene } from '../data/storyboardData';
+import { OP_STAGES, OP_SUB_STAGES } from '../data/opJourneyRaw';
 import { SvgStoryboardOverlay } from './SvgStoryboardOverlay';
 import { InteractiveProductUi } from './InteractiveProductUi';
+import { JourneySimState, SPEAKER_NOTES } from '../types/journeySim';
 
 interface CinemaSpotlightStageProps {
   scenes: StoryboardScene[];
@@ -21,8 +26,12 @@ interface CinemaSpotlightStageProps {
   isPlaying: boolean;
   showAnnotations: boolean;
   showDialogue: boolean;
+  roleFocus: string;
   isFullscreen: boolean;
   playbackIntervalSec: number;
+  sim: JourneySimState;
+  onUpdateSim: (patch: Partial<JourneySimState>) => void;
+  onResetSim: () => void;
   onSelectScene: (sceneId: number) => void;
   onTogglePlay: () => void;
   onToggleAnnotations: () => void;
@@ -37,8 +46,12 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
   isPlaying,
   showAnnotations,
   showDialogue,
+  roleFocus,
   isFullscreen,
   playbackIntervalSec,
+  sim,
+  onUpdateSim,
+  onResetSim,
   onSelectScene,
   onTogglePlay,
   onToggleAnnotations,
@@ -47,11 +60,28 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
   onCloseFullscreen,
 }) => {
   const scene = scenes.find((s) => s.id === activeSceneId) ?? scenes[0];
+  const note = SPEAKER_NOTES[scene.id];
   const [cameraPushIn, setCameraPushIn] = useState<boolean>(true);
+  const [showSpeakerNotes, setShowSpeakerNotes] = useState<boolean>(true);
   const [loadedSceneId, setLoadedSceneId] = useState<number | null>(null);
+  const [timerRunning, setTimerRunning] = useState<boolean>(false);
+  const [elapsedSec, setElapsedSec] = useState<number>(0);
+
   const imgRef = useRef<HTMLImageElement | null>(null);
   const stageMetaRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const t = window.setInterval(() => setElapsedSec((v) => v + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [timerRunning]);
+
+  const formatTimer = (total: number) => {
+    const m = String(Math.floor(total / 60)).padStart(2, '0');
+    const s = String(total % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  };
 
   useEffect(() => {
     const imgEl = imgRef.current;
@@ -82,7 +112,7 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
           {
             scale: cameraPushIn ? scene.cameraSpec.pushScale : 1,
             opacity: 1,
-            duration: 0.75,
+            duration: 0.7,
             ease: 'power2.out',
           }
         );
@@ -102,7 +132,6 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene.id, loadedSceneId]);
 
-  // Smooth zoom toggle without re-fading opacity
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -227,6 +256,19 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
             <span>对白气泡</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setShowSpeakerNotes((v) => !v)}
+            className={`inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              showSpeakerNotes
+                ? 'border-[#18181B] bg-[#FEF3C7] text-[#92400E]'
+                : 'border-[#D6D3C9] bg-[#F6F5F0] text-[#52525B]'
+            }`}
+          >
+            <BookOpenText className="h-3.5 w-3.5" />
+            <span>演讲者备注</span>
+          </button>
+
           {isFullscreen && onCloseFullscreen && (
             <button
               type="button"
@@ -243,6 +285,7 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
       {/* Main Split Stage */}
       <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
         <div className="flex flex-col border-[1.5px] border-[#18181B] bg-white shadow-[5px_5px_0px_#18181B] lg:col-span-8">
+          {/* Clean Unobstructed Comic Frame with Minimal Reticle & Pins */}
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#E9E7DF]">
             <img
               key={`stage-img-${scene.id}`}
@@ -272,6 +315,7 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
             />
           </div>
 
+          {/* Scene Metadata */}
           <div ref={stageMetaRef} className="flex-1 bg-white p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-lg font-bold tracking-tight text-[#141619] sm:text-xl">
@@ -285,11 +329,6 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
             <p className="font-editorial mt-2 border-b border-[#E4E2D8] pb-3 text-sm leading-relaxed text-[#27272A]">
               旁白：{scene.narrator}
             </p>
-
-            <div className="mt-2.5 border-b border-[#E4E2D8] pb-2.5 text-xs text-[#52525B]">
-              <span className="font-semibold text-[#141619]">本子阶段触点节点：</span>
-              {scene.nodeNames.join(' · ')}
-            </div>
 
             <div className="mt-3 grid grid-cols-1 gap-4 text-xs sm:grid-cols-3">
               <div>
@@ -308,11 +347,11 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
           </div>
         </div>
 
-        {/* Companion Interactive Product UI */}
+        {/* Companion Connected End-to-End Product UI */}
         <aside className="flex flex-col border-[1.5px] border-[#18181B] bg-[#F6F5F0] p-4 shadow-[5px_5px_0px_#18181B] lg:col-span-4">
-          <div className="mb-3 flex items-center justify-between border-b border-[#D6D3C9] pb-2">
+          <div className="mb-2.5 flex items-center justify-between border-b border-[#D6D3C9] pb-2">
             <span className="text-xs font-bold tracking-tight text-[#141619]">
-              子阶段产品交互模拟
+              全流程联动产品模拟
             </span>
             <span className="font-mono-tech text-[11px] text-[#52525B]">
               SUB-STAGE {scene.indexLabel}
@@ -320,17 +359,118 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
           </div>
           <div className="flex-1">
             <InteractiveProductUi
-              key={scene.id}
               sceneId={scene.id}
+              sim={sim}
+              onUpdateSim={onUpdateSim}
+              onResetSim={onResetSim}
               onAdvanceScene={onSelectScene}
             />
           </div>
         </aside>
       </div>
 
-      {/* Bottom 13-SubStage Scrubber & Playback Controls */}
+      {/* Collapsible Speaker Notes Drawer */}
+      {showSpeakerNotes && note && (
+        <section
+          aria-label="演讲者备注与评审提示"
+          className="border-[1.5px] border-[#18181B] bg-[#FFFBEB] px-5 py-3.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FDE68A] pb-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#92400E]">
+              <BookOpenText className="h-4 w-4" />
+              <span>
+                演讲者备注 · 第 {scene.indexLabel} 幕（{scene.phase}）
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <Clock className="h-3.5 w-3.5 text-[#92400E]" />
+              <span className="font-mono-tech font-bold text-[#141619]">
+                {formatTimer(elapsedSec)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setTimerRunning((v) => !v)}
+                className="border border-[#18181B] bg-white px-2 py-0.5 text-[11px] font-medium text-[#141619] hover:bg-[#141619] hover:text-white"
+              >
+                {timerRunning ? '暂停计时' : '开始计时'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTimerRunning(false);
+                  setElapsedSec(0);
+                }}
+                className="inline-flex items-center text-[#92400E] hover:text-[#141619]"
+                aria-label="重置汇报计时器"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-2.5 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+            <div>
+              <div className="font-semibold text-[#141619]">讲解要点</div>
+              <p className="mt-0.5 leading-relaxed text-[#3F3F46]">{note.talkingPoint}</p>
+            </div>
+            <div>
+              <div className="font-semibold text-[#B45309]">评审建议追问</div>
+              <p className="mt-0.5 leading-relaxed text-[#3F3F46]">{note.reviewQuestion}</p>
+            </div>
+            <div>
+              <div className="font-semibold text-[#047857]">下一幕衔接提示</div>
+              <p className="mt-0.5 leading-relaxed text-[#3F3F46]">{note.handoffCue}</p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Bottom Chapter Progress Bar + 13-SubStage Scrubber */}
       <div className="space-y-3 border-[1.5px] border-[#18181B] bg-white px-4 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* 5-Stage Chapter Progress Rail */}
+        <div className="flex w-full gap-1">
+          {OP_STAGES.map((stage) => {
+            const subIds = OP_SUB_STAGES.filter((s) => s.stageId === stage.id);
+            const firstAct = subIds[0]?.actId ?? 1;
+            const lastAct = subIds[subIds.length - 1]?.actId ?? 1;
+            const isCurrentStage = scene.id >= firstAct && scene.id <= lastAct;
+            const isPassedStage = scene.id > lastAct;
+            return (
+              <button
+                key={stage.id}
+                type="button"
+                onClick={() => onSelectScene(firstAct)}
+                style={{ flexGrow: subIds.length }}
+                className="group flex flex-col gap-1 text-left"
+              >
+                <div className="h-1.5 w-full overflow-hidden bg-[#EAE8E0]">
+                  <div
+                    className="h-full transition-all duration-300"
+                    style={{
+                      width: isPassedStage
+                        ? '100%'
+                        : isCurrentStage
+                        ? `${((scene.id - firstAct + 1) / subIds.length) * 100}%`
+                        : '0%',
+                      backgroundColor: stage.color,
+                    }}
+                  />
+                </div>
+                <span
+                  className={`truncate text-[10px] font-medium ${
+                    isCurrentStage
+                      ? 'font-bold text-[#141619]'
+                      : 'text-[#71717A] group-hover:text-[#141619]'
+                  }`}
+                >
+                  0{stage.order} {stage.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E2D8] pt-2.5">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -385,7 +525,7 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
           </div>
 
           <div className="font-mono-tech text-xs text-[#52525B]">
-            13 个子阶段逐镜进度控制（键盘 ← / → 切换）
+            键盘 ← / → 切换分镜 · Space 自动播放
           </div>
         </div>
 
@@ -393,14 +533,18 @@ export const CinemaSpotlightStage: React.FC<CinemaSpotlightStageProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E4E2D8] pt-2.5">
           {scenes.map((s) => {
             const active = s.id === scene.id;
+            const roleMuted =
+              roleFocus !== 'all' && !s.involvedRoles.includes(roleFocus);
             return (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => onSelectScene(s.id)}
-                className={`border px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                className={`border px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-all ${
                   active
                     ? 'border-[#18181B] bg-[#141619] text-[#F6F5F0]'
+                    : roleMuted
+                    ? 'border-[#E4E2D8] bg-[#F6F5F0] text-[#A1A1AA] opacity-55 hover:opacity-100'
                     : 'border-[#D6D3C9] bg-[#F6F5F0] text-[#52525B] hover:border-[#18181B] hover:text-[#141619]'
                 }`}
               >
